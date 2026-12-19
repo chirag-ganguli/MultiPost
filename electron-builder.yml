@@ -1,0 +1,45 @@
+appId: com.chiragganguli.multipost
+productName: MultiPost
+copyright: Copyright (c) Chirag Ganguli
+directories:
+  buildResources: resources
+  output: release
+files:
+  - out/**/*
+  - package.json
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: resources/icon.png
+nsis:
+  artifactName: ${productName}-Setup-${version}-win-${arch}.${ext}
+  # Classic install wizard: licence-free, pick folder, shortcuts, uninstaller, entry in Apps & features.
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: MultiPost
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  uninstallDisplayName: MultiPost
+mac:
+  target:
+    - target: dmg
+    - target: zip
+  icon: resources/icon.png
+  category: public.app-category.social-networking
+  artifactName: ${productName}-${version}-mac-${arch}.${ext}
+  hardenedRuntime: true
+  entitlementsInherit: resources/entitlements.mac.plist
+dmg:
+  title: MultiPost ${version}
+  contents:
+    - x: 130
+      y: 220
+    - x: 410
+      y: 220
+      type: link
+      path: /Applications
