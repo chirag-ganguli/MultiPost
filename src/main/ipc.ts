@@ -10,6 +10,7 @@ import { cancelJob, createJob, deleteJob, listJobs, rescheduleJob, retryJob } fr
 import { mimeFor } from './providers/util'
 import { data, save } from './store'
 import { allPosts, syncAll } from './sync'
+import { applyUpdate, checkForUpdate, getUpdateState, installUpdate } from './updater'
 
 const VIDEO = new Set(['.mp4', '.mov', '.m4v', '.webm', '.avi', '.mkv'])
 const IMAGE = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp'])
@@ -59,6 +60,10 @@ export function registerIpc(): void {
   handle('accounts:cancelConnect', () => cancelOAuth())
   handle('accounts:remove', (id) => removeAccount(id))
 
+  handle('updates:state', () => getUpdateState())
+  handle('updates:check', () => checkForUpdate())
+  handle('updates:install', () => installUpdate())
+  handle('updates:restart', () => applyUpdate())
   handle('platforms:status', () => credentialStatus())
   handle('settings:get', () => data().settings)
   handle('settings:set', (patch: Partial<Settings>) => {

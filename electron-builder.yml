@@ -1,6 +1,10 @@
 appId: com.chiragganguli.multipost
 productName: MultiPost
 copyright: Copyright (c) Chirag Ganguli
+publish:
+  # Owner and repo come from "repository" in package.json. Needed so releases include latest.yml for in-app updates.
+  provider: github
+  releaseType: release
 directories:
   buildResources: resources
   output: release

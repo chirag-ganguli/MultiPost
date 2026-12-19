@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { Account, PostDraft, PostJob, Settings } from '@shared/types'
+import type { Account, PostDraft, PostJob, Settings, UpdateState } from '@shared/types'
 import { emptyDraft } from './lib'
 
 export type Page = 'compose' | 'queue' | 'content' | 'analytics' | 'accounts' | 'settings'
@@ -26,6 +26,7 @@ interface Ctx {
   setCustom: (v: boolean) => void
   activeJobId: string | null
   setActiveJobId: (id: string | null) => void
+  update: UpdateState | null
   toast: (text: string, kind?: Toast['kind']) => void
   toasts: Toast[]
   dismissToast: (id: number) => void
@@ -42,6 +43,7 @@ export function AppProvider({ children }: { children: ReactNode }): JSX.Element 
   const [draft, setDraft] = useState<PostDraft>(emptyDraft)
   const [custom, setCustom] = useState(false)
   const [activeJobId, setActiveJobId] = useState<string | null>(null)
+  const [update, setUpdate] = useState<UpdateState | null>(null)
   const [toasts, setToasts] = useState<Toast[]>([])
   const toastId = useRef(0)
   const defaultsApplied = useRef(false)
@@ -75,7 +77,9 @@ export function AppProvider({ children }: { children: ReactNode }): JSX.Element 
         if (targets.length) setDraft((d) => ({ ...d, targets }))
       }
     })()
-    return window.api.onJob((job) => {
+    void window.api.updates.state().then(setUpdate)
+    const offUpdate = window.api.updates.onState(setUpdate)
+    const offJob = window.api.onJob((job) => {
       setJobs((prev) => {
         const i = prev.findIndex((p) => p.id === job.id)
         if (i === -1) return [job, ...prev]
@@ -84,6 +88,10 @@ export function AppProvider({ children }: { children: ReactNode }): JSX.Element 
         return next
       })
     })
+    return () => {
+      offUpdate()
+      offJob()
+    }
   }, [])
 
   const resetDraft = useCallback(() => {
@@ -95,9 +103,9 @@ export function AppProvider({ children }: { children: ReactNode }): JSX.Element 
   const value = useMemo<Ctx>(
     () => ({
       page, go, accounts, reloadAccounts, settings, updateSettings, jobs, reloadJobs,
-      draft, setDraft, resetDraft, custom, setCustom, activeJobId, setActiveJobId, toast, toasts, dismissToast
+      draft, setDraft, resetDraft, custom, setCustom, activeJobId, setActiveJobId, update, toast, toasts, dismissToast
     }),
-    [page, accounts, reloadAccounts, settings, updateSettings, jobs, reloadJobs, draft, resetDraft, custom, activeJobId, toast, toasts, dismissToast]
+    [page, accounts, reloadAccounts, settings, updateSettings, jobs, reloadJobs, draft, resetDraft, custom, activeJobId, update, toast, toasts, dismissToast]
   )
   return <C.Provider value={value}>{children}</C.Provider>
 }

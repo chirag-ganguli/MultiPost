@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { Btn, Field, Icon, Segmented, Toggle } from '../ui'
+import { Btn, Field, Icon, Segmented, Spinner, Toggle } from '../ui'
 import { useApp } from '../state'
 
 export function Settings(): JSX.Element {
-  const { settings, updateSettings, toast, accounts } = useApp()
+  const { settings, updateSettings, toast, accounts, update } = useApp()
+  const [busy, setBusy] = useState(false)
   const [name, setName] = useState('')
   const [tags, setTags] = useState('')
   const [port, setPort] = useState(String(settings?.oauthPort ?? 53682))
@@ -13,6 +14,33 @@ export function Settings(): JSX.Element {
   return (
     <div className="page narrow">
       <div className="page-head"><div><h1>Settings</h1></div></div>
+
+      <section className="card">
+        <h2>About and updates</h2>
+        <div className="setting">
+          <div>
+            <div className="strong">MultiPost {update?.currentVersion}</div>
+            <div className="muted small">
+              {update?.status === 'checking' && 'Checking for updates…'}
+              {update?.status === 'up-to-date' && 'You are on the latest version.'}
+              {update?.status === 'available' && `Version ${update.version} is available.`}
+              {update?.status === 'downloading' && `Downloading ${update.percent ?? 0}%`}
+              {update?.status === 'ready' && 'Update downloaded.'}
+              {update?.status === 'unconfigured' && 'Update source is not set up in this build.'}
+              {update?.status === 'error' && <span className="bad-text">{update.error}</span>}
+              {(!update || update.status === 'idle') && 'Not checked yet.'}
+            </div>
+          </div>
+          <Btn disabled={busy || update?.status === 'checking' || update?.status === 'downloading'} onClick={async () => { setBusy(true); try { await window.api.updates.check() } finally { setBusy(false) } }}>
+            {update?.status === 'checking' ? <Spinner /> : <Icon name="refresh" size={16} />} Check for updates
+          </Btn>
+        </div>
+        {update?.status === 'available' && update.notes && <pre className="notes">{update.notes}</pre>}
+        {update?.url && update.status === 'available' && <button className="link" onClick={() => void window.api.open(update.url!)}>View release on GitHub <Icon name="external" size={12} /></button>}
+        <div className="setting"><div><div className="strong">Check automatically</div><div className="muted small">At startup and every few hours. Only contacts GitHub.</div></div>
+          <Toggle on={settings.autoCheckUpdates} onChange={(v) => void updateSettings({ autoCheckUpdates: v })} label="Check for updates automatically" />
+        </div>
+      </section>
 
       <section className="card">
         <h2>General</h2>

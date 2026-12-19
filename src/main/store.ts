@@ -36,6 +36,7 @@ const defaultSettings = (): Settings => ({
   defaultTargets: [],
   autoShorts: true,
   notifications: true,
+  autoCheckUpdates: true,
   oauthPort: DEFAULT_OAUTH_PORT
 })
 

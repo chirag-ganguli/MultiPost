@@ -8,6 +8,7 @@ import { Analytics } from './pages/Analytics'
 import { Accounts } from './pages/Accounts'
 import { Settings } from './pages/Settings'
 import { classNames } from './lib'
+import { UpdateCard } from './components/UpdateCard'
 
 const NAV: { id: Page; label: string; icon: IconName }[] = [
   { id: 'compose', label: 'New post', icon: 'compose' },
@@ -55,6 +56,7 @@ function Shell(): JSX.Element {
           </button>
         ))}
         <div className="grow" />
+        <UpdateCard />
         <button className={classNames('nav', page === 'settings' && 'active')} onClick={() => go('settings')}>
           <Icon name="settings" />
           <span>Settings</span>

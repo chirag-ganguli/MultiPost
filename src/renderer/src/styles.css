@@ -343,3 +343,8 @@ input.dt { width: auto; } input.dt.full { width: 100%; }
   .grid2 { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* updates */
+.update-card { margin: 0 0 8px; padding: 12px; border: 1px solid var(--accent-border); background: var(--accent-soft); border-radius: var(--radius); display: flex; flex-direction: column; gap: 8px; }
+.update-title { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--accent); }
+.notes { margin: 0; max-height: 160px; overflow: auto; white-space: pre-wrap; font-family: inherit; font-size: 12px; line-height: 1.5; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; color: var(--text-2); }

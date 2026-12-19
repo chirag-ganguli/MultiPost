@@ -162,6 +162,17 @@ Other options: **First comment** is posted right after publishing on Facebook, I
 
 How to read it: numbers are the current totals of posts published in the chosen period. Follower history starts on the day you connect and builds up from there. Some platforms do not expose every metric (for example Bluesky has no view counts, LinkedIn has no statistics).
 
+## Updates
+
+MultiPost checks this repository's latest GitHub Release at startup and every few hours, and you can check any time under **Settings > About and updates**. It only talks to GitHub. Turn the automatic check off in the same place.
+
+When a newer version exists, an **Update available** card appears at the bottom of the sidebar, with the release notes under Settings.
+
+- **Windows:** click **Update**. The installer downloads in the background, then **Restart and update** closes the app, installs silently and reopens it. If a post is still publishing, the restart waits until it finishes. Your accounts, drafts and queue are kept.
+- **macOS:** click **Download**. The new `.dmg` is saved to your Downloads folder and checked against GitHub's checksum, then **Open installer** opens it. Drag MultiPost into Applications and replace the old one. Silent in-place updates on macOS need an Apple-signed app, which this project does not have yet.
+
+For maintainers: pushing a `v*` tag publishes the release and uploads `latest.yml` and the installers that the updater reads. The workflow sets the update repository automatically. For a local build, set `repository.url` in `package.json` to your GitHub repo.
+
 ## Settings
 
 Theme, keep running in the tray, start at login (installed app only), notifications, automatic `#Shorts` tag, default accounts that are pre-selected, hashtag sets, caption templates, and the local sign-in port (default 53682). If you change the port, update the redirect URI in each developer app.

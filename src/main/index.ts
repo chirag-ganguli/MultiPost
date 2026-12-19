@@ -6,6 +6,7 @@ import { allowDraftMedia, allowedMedia, registerIpc } from './ipc'
 import { hasActiveWork, hasScheduled, setEmitter, startScheduler, stopScheduler } from './publisher'
 import { data, flushStore, initStore } from './store'
 import { syncAll } from './sync'
+import { setUpdateEmitter, startUpdateChecks } from './updater'
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'mp-media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }
@@ -105,8 +106,12 @@ app.whenReady().then(() => {
   setEmitter((job) => {
     if (win && !win.isDestroyed()) win.webContents.send('job:update', job)
   })
+  setUpdateEmitter((s) => {
+    if (win && !win.isDestroyed()) win.webContents.send('update:state', s)
+  })
   createWindow()
   createTray()
+  startUpdateChecks()
   startScheduler()
   // Warm the analytics cache in the background. Failures are surfaced on the Analytics page.
   void syncAll(false).catch(() => undefined)

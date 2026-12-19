@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { Api } from '@shared/api'
-import type { PostJob } from '@shared/types'
+import type { PostJob, UpdateState } from '@shared/types'
 
 async function call<T>(channel: string, ...args: unknown[]): Promise<T> {
   const r = (await ipcRenderer.invoke(channel, ...args)) as { ok: boolean; data?: T; error?: string }
@@ -15,6 +15,17 @@ const api: Api = {
     connect: (platform, fields) => call('accounts:connect', platform, fields),
     cancelConnect: () => call('accounts:cancelConnect'),
     remove: (id) => call('accounts:remove', id)
+  },
+  updates: {
+    state: () => call('updates:state'),
+    check: () => call('updates:check'),
+    install: () => call('updates:install'),
+    restart: () => call('updates:restart'),
+    onState: (cb) => {
+      const fn = (_: unknown, s: UpdateState): void => cb(s)
+      ipcRenderer.on('update:state', fn)
+      return () => ipcRenderer.removeListener('update:state', fn)
+    }
   },
   platforms: { status: () => call('platforms:status') },
   settings: {

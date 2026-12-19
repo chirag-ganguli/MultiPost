@@ -21,12 +21,15 @@ jobs:
             args: --win
             artifacts: |
               release/*.exe
+              release/*.exe.blockmap
+              release/latest.yml
           - os: macos-latest
             name: macos
             args: --mac --x64 --arm64
             artifacts: |
               release/*.dmg
               release/*.zip
+              release/latest-mac.yml
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -37,6 +40,11 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      # Point the in-app updater at whichever repository runs this workflow (works for forks too).
+      - name: Set update repository
+        shell: bash
+        run: npm pkg set repository.url="https://github.com/${{ github.repository }}.git"
 
       # A tag like v1.2.0 sets the app version to 1.2.0.
       - name: Set version from tag

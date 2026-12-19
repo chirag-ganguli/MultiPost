@@ -6,6 +6,7 @@ import type {
   PlatformId,
   PostDraft,
   PostJob,
+  UpdateState,
   RemotePost,
   Settings
 } from './types'
@@ -17,6 +18,13 @@ export interface Api {
     connect(platform: PlatformId, fields?: ConnectFields): Promise<Account[]>
     cancelConnect(): Promise<void>
     remove(id: string): Promise<void>
+  }
+  updates: {
+    state(): Promise<UpdateState>
+    check(): Promise<UpdateState>
+    install(): Promise<UpdateState>
+    restart(): Promise<UpdateState>
+    onState(cb: (s: UpdateState) => void): () => void
   }
   platforms: {
     status(): Promise<Record<PlatformId, 'custom' | 'bundled' | 'none' | 'not-needed'>>

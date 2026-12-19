@@ -178,6 +178,7 @@ export interface Settings {
   defaultTargets: string[]
   autoShorts: boolean
   notifications: boolean
+  autoCheckUpdates: boolean
   oauthPort: number
 }
 
@@ -217,6 +218,21 @@ export interface AnalyticsSummary {
   bestSlots: { weekday: number; hour: number; score: number }[]
   lastSync?: number
   errors: { accountId: string; message: string }[]
+}
+
+export interface UpdateState {
+  status: 'idle' | 'checking' | 'up-to-date' | 'available' | 'downloading' | 'ready' | 'error' | 'unconfigured'
+  currentVersion: string
+  /** Newest release version, without the leading v. */
+  version?: string
+  notes?: string
+  /** Release page on GitHub. */
+  url?: string
+  percent?: number
+  error?: string
+  checkedAt?: number
+  /** in-app: download, install and restart (Windows). download: save the installer and open it (macOS). */
+  mode: 'in-app' | 'download'
 }
 
 export interface JobEvent {
