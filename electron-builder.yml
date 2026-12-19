@@ -39,7 +39,8 @@ mac:
   hardenedRuntime: true
   entitlementsInherit: resources/entitlements.mac.plist
 dmg:
-  title: MultiPost ${version}
+  # No custom title: the default volume name includes the architecture. A fixed title made the
+  # x64 and arm64 images mount at the same /Volumes path and collide when built in parallel.
   contents:
     - x: 130
       y: 220
